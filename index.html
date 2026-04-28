@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Task Manager – Serverless Web Application on AWS. Manage your tasks with a modern, cloud-native interface." />
+  <title>Task Manager | Cloud Project</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ Toast Container ============ -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ============ LOGIN SCREEN ============ -->
+  <section id="login-screen">
+    <div class="login-card">
+      <div class="logo">📋</div>
+      <h1>Task Manager</h1>
+      <p>Serverless Cloud Application — AWS Project</p>
+
+      <div class="input-group">
+        <span class="icon">👤</span>
+        <input
+          type="text"
+          id="login-user-id"
+          placeholder="Nhập User ID của bạn (vd: student01)"
+          autocomplete="off"
+          autofocus
+        />
+      </div>
+
+      <button class="btn btn-primary" id="btn-login" type="button">
+        🚀 Đăng nhập
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ APP SCREEN ============ -->
+  <section id="app-screen" class="hidden">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <span class="logo-sm">📋</span>
+        <h2>Task Manager</h2>
+      </div>
+      <div class="header-right">
+        <div class="user-badge">
+          <div class="avatar" id="user-avatar">U</div>
+          <span id="user-display-name">user</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-logout" title="Đăng xuất">
+          🚪 Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Tổng Tasks</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-value" id="stat-todo">0</div>
+          <div class="stat-label">To Do</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚡</div>
+          <div class="stat-value" id="stat-inprogress">0</div>
+          <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="stat-done">0</div>
+          <div class="stat-label">Done</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="filter-tabs" id="filter-tabs">
+          <button class="filter-tab active" data-filter="all">Tất cả</button>
+          <button class="filter-tab" data-filter="todo">📝 To Do</button>
+          <button class="filter-tab" data-filter="inprogress">⚡ In Progress</button>
+          <button class="filter-tab" data-filter="done">✅ Done</button>
+        </div>
+        <button class="btn btn-primary btn-add" id="btn-add-task">
+          ＋ Thêm Task
+        </button>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-list" id="task-list">
+        <!-- Tasks rendered by JS -->
+      </div>
+
+    </main>
+  </section>
+
+  <!-- ============ MODAL: Add / Edit Task ============ -->
+  <div id="task-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Thêm Task Mới</h3>
+        <button class="btn btn-icon btn-secondary" id="btn-modal-close" title="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="task-title-input">Tiêu đề *</label>
+          <input type="text" id="task-title-input" placeholder="Tên công việc..." />
+        </div>
+        <div class="form-group">
+          <label for="task-desc-input">Mô tả</label>
+          <textarea id="task-desc-input" placeholder="Chi tiết công việc (tuỳ chọn)..."></textarea>
+        </div>
+        <div style="display:flex;gap:0.75rem">
+          <div class="form-group" style="flex:1">
+            <label for="task-status-input">Trạng thái</label>
+            <select id="task-status-input">
+              <option value="todo">📝 To Do</option>
+              <option value="inprogress">⚡ In Progress</option>
+              <option value="done">✅ Done</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1">
+            <label for="task-priority-input">Mức ưu tiên</label>
+            <select id="task-priority-input">
+              <option value="medium">🟡 Medium</option>
+              <option value="high">🔴 High</option>
+              <option value="low">🟣 Low</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-modal-cancel">Huỷ</button>
+        <button class="btn btn-primary" id="btn-modal-save">💾 Lưu Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: Delete Confirm ============ -->
+  <div id="delete-modal" class="modal-overlay hidden">
+    <div class="modal" style="max-width:400px">
+      <div class="modal-header">
+        <h3>⚠️ Xác nhận xoá</h3>
+        <button class="btn btn-icon btn-secondary" id="btn-delete-close" title="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-secondary);font-size:0.92rem">Bạn có chắc muốn xoá task <strong id="delete-task-name"></strong>? Hành động này không thể hoàn tác.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-delete-cancel">Huỷ bỏ</button>
+        <button class="btn btn-danger" id="btn-delete-confirm">🗑️ Xoá</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
