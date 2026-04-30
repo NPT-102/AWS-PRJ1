@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Task Manager – Serverless Web Application on AWS. Manage your tasks with a modern, cloud-native interface." />
+  <meta name="description"
+    content="Task Manager – Serverless Web Application on AWS. Manage your tasks with a modern, cloud-native interface." />
   <title>Task Manager | Cloud Project</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>" />
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>" />
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
 
   <!-- ============ Toast Container ============ -->
@@ -22,13 +26,8 @@
 
       <div class="input-group">
         <span class="icon">👤</span>
-        <input
-          type="text"
-          id="login-user-id"
-          placeholder="Nhập User ID của bạn (vd: student01)"
-          autocomplete="off"
-          autofocus
-        />
+        <input type="text" id="login-user-id" placeholder="Nhập User ID của bạn (vd: student01)" autocomplete="off"
+          autofocus />
       </div>
 
       <button class="btn btn-primary" id="btn-login" type="button">
@@ -47,6 +46,11 @@
         <h2>Task Manager</h2>
       </div>
       <div class="header-right">
+        <!-- Mode Toggle -->
+        <div class="mode-toggle" id="mode-toggle">
+          <button class="mode-btn active" data-mode="personal" id="btn-mode-personal">👤 Cá nhân</button>
+          <button class="mode-btn" data-mode="group" id="btn-mode-group">👥 Nhóm</button>
+        </div>
         <div class="user-badge">
           <div class="avatar" id="user-avatar">U</div>
           <span id="user-display-name">user</span>
@@ -60,46 +64,99 @@
     <!-- Main Content -->
     <main class="app-main">
 
-      <!-- Stats -->
-      <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-icon">📊</div>
-          <div class="stat-value" id="stat-total">0</div>
-          <div class="stat-label">Tổng Tasks</div>
+      <!-- ========== PERSONAL VIEW ========== -->
+      <div id="personal-view">
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Tổng Tasks</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-value" id="stat-todo">0</div>
+            <div class="stat-label">To Do</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-value" id="stat-inprogress">0</div>
+            <div class="stat-label">In Progress</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value" id="stat-done">0</div>
+            <div class="stat-label">Done</div>
+          </div>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon">📝</div>
-          <div class="stat-value" id="stat-todo">0</div>
-          <div class="stat-label">To Do</div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="filter-tabs" id="filter-tabs">
+            <button class="filter-tab active" data-filter="all">Tất cả</button>
+            <button class="filter-tab" data-filter="todo">📝 To Do</button>
+            <button class="filter-tab" data-filter="inprogress">⚡ In Progress</button>
+            <button class="filter-tab" data-filter="done">✅ Done</button>
+          </div>
+          <div class="filter-extra" id="filter-extra">
+            <select id="filter-priority" title="Lọc theo mức ưu tiên">
+              <option value="all">🎯 Tất cả Priority</option>
+              <option value="high">🔴 High</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="low">🟣 Low</option>
+            </select>
+            <select id="filter-duedate" title="Lọc theo hạn">
+              <option value="all">📅 Tất cả Due Date</option>
+              <option value="overdue">⏰ Quá hạn</option>
+              <option value="today">📌 Hôm nay</option>
+              <option value="week">📆 Trong tuần</option>
+              <option value="nodate">❓ Chưa đặt hạn</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-add" id="btn-add-task">
+            ＋ Thêm Task
+          </button>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon">⚡</div>
-          <div class="stat-value" id="stat-inprogress">0</div>
-          <div class="stat-label">In Progress</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">✅</div>
-          <div class="stat-value" id="stat-done">0</div>
-          <div class="stat-label">Done</div>
+
+        <!-- Task List -->
+        <div class="task-list" id="task-list">
+          <!-- Tasks rendered by JS -->
         </div>
       </div>
 
-      <!-- Toolbar -->
-      <div class="toolbar">
-        <div class="filter-tabs" id="filter-tabs">
-          <button class="filter-tab active" data-filter="all">Tất cả</button>
-          <button class="filter-tab" data-filter="todo">📝 To Do</button>
-          <button class="filter-tab" data-filter="inprogress">⚡ In Progress</button>
-          <button class="filter-tab" data-filter="done">✅ Done</button>
+      <!-- ========== GROUP VIEW ========== -->
+      <div id="group-view" class="hidden">
+        <div class="group-header-bar">
+          <h3>👥 Nhóm của bạn</h3>
+          <button class="btn btn-primary btn-sm" id="btn-create-group">＋ Tạo nhóm mới</button>
         </div>
-        <button class="btn btn-primary btn-add" id="btn-add-task">
-          ＋ Thêm Task
-        </button>
-      </div>
 
-      <!-- Task List -->
-      <div class="task-list" id="task-list">
-        <!-- Tasks rendered by JS -->
+        <!-- Group List -->
+        <div class="group-list" id="group-list">
+          <!-- Groups rendered by JS -->
+        </div>
+
+        <!-- Group Detail (shown when a group is selected) -->
+        <div id="group-detail" class="hidden">
+          <div class="group-detail-header">
+            <button class="btn btn-secondary btn-sm" id="btn-back-groups">← Quay lại</button>
+            <h3 id="group-detail-name">Tên nhóm</h3>
+            <span class="group-members-count" id="group-members-count">0 thành viên</span>
+          </div>
+          <!-- Group toolbar -->
+          <div class="toolbar">
+            <div class="filter-tabs" id="group-filter-tabs">
+              <button class="filter-tab active" data-filter="all">Tất cả</button>
+              <button class="filter-tab" data-filter="todo">📝 To Do</button>
+              <button class="filter-tab" data-filter="inprogress">⚡ In Progress</button>
+              <button class="filter-tab" data-filter="done">✅ Done</button>
+            </div>
+            <button class="btn btn-primary btn-add" id="btn-add-group-task">＋ Thêm Task</button>
+          </div>
+          <div class="task-list" id="group-task-list">
+            <!-- Group tasks rendered by JS -->
+          </div>
+        </div>
       </div>
 
     </main>
@@ -139,6 +196,16 @@
             </select>
           </div>
         </div>
+        <div style="display:flex;gap:0.75rem">
+          <div class="form-group" style="flex:1">
+            <label for="task-duedate-input">Hạn hoàn thành</label>
+            <input type="date" id="task-duedate-input" />
+          </div>
+          <div class="form-group" style="flex:1">
+            <label for="task-assignee-input">Người thực hiện</label>
+            <input type="text" id="task-assignee-input" placeholder="User ID" />
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" id="btn-modal-cancel">Huỷ</button>
@@ -155,7 +222,8 @@
         <button class="btn btn-icon btn-secondary" id="btn-delete-close" title="Đóng">✕</button>
       </div>
       <div class="modal-body">
-        <p style="color:var(--text-secondary);font-size:0.92rem">Bạn có chắc muốn xoá task <strong id="delete-task-name"></strong>? Hành động này không thể hoàn tác.</p>
+        <p style="color:var(--text-secondary);font-size:0.92rem">Bạn có chắc muốn xoá <strong
+            id="delete-task-name"></strong>? Hành động này không thể hoàn tác.</p>
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" id="btn-delete-cancel">Huỷ bỏ</button>
@@ -164,6 +232,37 @@
     </div>
   </div>
 
+  <!-- ============ MODAL: Create Group ============ -->
+  <div id="group-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="group-modal-title">👥 Tạo nhóm mới</h3>
+        <button class="btn btn-icon btn-secondary" id="btn-group-modal-close" title="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="group-name-input">Tên nhóm *</label>
+          <input type="text" id="group-name-input" placeholder="VD: Nhóm Đồ Án Cloud" />
+        </div>
+        <div class="form-group">
+          <label>Thêm thành viên (nhập User ID, nhấn Enter)</label>
+          <div class="member-input-row">
+            <input type="text" id="group-member-input" placeholder="Nhập User ID..." />
+            <button class="btn btn-secondary btn-sm" id="btn-add-member" type="button">＋</button>
+          </div>
+          <div class="member-tags" id="member-tags">
+            <!-- Member tags rendered by JS -->
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-group-modal-cancel">Huỷ</button>
+        <button class="btn btn-primary" id="btn-group-modal-save">💾 Tạo nhóm</button>
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
+
 </html>
